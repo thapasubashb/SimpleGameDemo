@@ -53,6 +53,13 @@ public class DodgeGame extends JPanel implements ActionListener {
     private int highScore;
     private int obstacleSpeed;
     private int spawnCounter;
+    private int featureIndex;
+    private final String[] features = {
+            "Move left/right to dodge falling blocks.",
+            "Avoid obstacles and stay inside the screen.",
+            "Press SPACE to start and P to pause.",
+            "Use the Next Tip button to see the next step."
+    };
     private GameState gameState = GameState.START;
 
     private GameListener statusListener;
@@ -209,12 +216,10 @@ public class DodgeGame extends JPanel implements ActionListener {
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        GradientPaint background = new GradientPaint(0, 0, new Color(8, 14, 42), 0, HEIGHT, new Color(24, 42, 88));
+        GradientPaint background = new GradientPaint(0, 0, new Color(20, 30, 50), 0, HEIGHT, new Color(15, 20, 35));
         g2.setPaint(background);
         g2.fillRect(0, 0, WIDTH, HEIGHT);
 
-        drawStars(g2);
-        drawGrid(g2);
         drawPlayer(g2);
         drawObstacles(g2);
         drawHud(g2);
@@ -253,46 +258,21 @@ public class DodgeGame extends JPanel implements ActionListener {
     private void drawHud(Graphics2D g2) {
         int panelX = 16;
         int panelY = 16;
-        int panelW = 270;
-        int panelH = 188;
+        int panelW = 260;
+        int panelH = 108;
 
-        g2.setColor(HUD_PANEL_COLOR);
-        g2.fillRoundRect(panelX, panelY, panelW, panelH, 24, 24);
-        g2.setColor(PANEL_BORDER);
-        g2.drawRoundRect(panelX + 1, panelY + 1, panelW - 2, panelH - 2, 24, 24);
+        g2.setColor(new Color(0, 0, 0, 140));
+        g2.fillRoundRect(panelX, panelY, panelW, panelH, 16, 16);
 
-        g2.setColor(ACCENT_BLUE);
-        g2.fillRoundRect(panelX + 18, panelY + 18, 6, 24, 6, 6);
         g2.setColor(HUD_TEXT_COLOR);
-        g2.setFont(HUD_TITLE_FONT);
-        g2.drawString("Neon Dodge", panelX + 34, panelY + 40);
-
-        g2.setFont(HUD_HINT_FONT);
-        g2.setColor(HUD_HINT_COLOR);
-        g2.drawString("Arcade reflexes, neon glow", panelX + 34, panelY + 62);
-
-        drawHudStatCard(g2, panelX + 24, panelY + 78, "Score", String.valueOf(score), ACCENT_BLUE);
-        drawHudStatCard(g2, panelX + 144, panelY + 78, "Best", String.valueOf(highScore), ACCENT_PINK);
-
         g2.setFont(HUD_TEXT_FONT);
-        g2.setColor(HUD_TEXT_COLOR);
-        g2.drawString("Speed: " + obstacleSpeed, panelX + 24, panelY + 146);
+        g2.drawString("Score: " + score, panelX + 16, panelY + 30);
+        g2.drawString("Best: " + highScore, panelX + 16, panelY + 54);
+        g2.drawString("Speed: " + obstacleSpeed, panelX + 16, panelY + 78);
+
         g2.setFont(HUD_HINT_FONT);
         g2.setColor(HUD_HINT_COLOR);
-        g2.drawString("← / → move   P pause   Space start", panelX + 24, panelY + 168);
-    }
-
-    private void drawHudStatCard(Graphics2D g2, int x, int y, String label, String value, Color accent) {
-        g2.setColor(new Color(255, 255, 255, 18));
-        g2.fillRoundRect(x, y, 96, 52, 16, 16);
-        g2.setColor(accent);
-        g2.drawRoundRect(x + 1, y + 1, 94, 50, 16, 16);
-        g2.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        g2.setColor(HUD_HINT_COLOR);
-        g2.drawString(label, x + 12, y + 18);
-        g2.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        g2.setColor(HUD_TEXT_COLOR);
-        g2.drawString(value, x + 12, y + 38);
+        g2.drawString("Space = start | P = pause | N = next tip", panelX + 16, panelY + 102);
     }
 
     private void drawPlayer(Graphics2D g2) {
@@ -405,53 +385,19 @@ public class DodgeGame extends JPanel implements ActionListener {
         g2.drawString(prompt, (WIDTH - g2.getFontMetrics().stringWidth(prompt)) / 2, cardY + 236);
     }
 
-    private class InputAdapter extends KeyAdapter {
-        @Override
-        public void keyPressed(KeyEvent e) {
-            switch (e.getKeyCode()) {
-                case KeyEvent.VK_LEFT:
-                    if (gameState == GameState.PLAYING) {
-                        movingLeft = true;
-                    }
-                    break;
-                case KeyEvent.VK_RIGHT:
-                    if (gameState == GameState.PLAYING) {
-                        movingRight = true;
-                    }
-                    break;
-                case KeyEvent.VK_SPACE:
-                    if (gameState == GameState.START || gameState == GameState.GAME_OVER) {
-                        startGame();
-                    }
-                    break;
-                case KeyEvent.VK_P:
-                    if (gameState == GameState.PLAYING || gameState == GameState.PAUSED) {
-                        togglePause();
-                    }
-                    break;
-            }
-        }
-
-        @Override
-        public void keyReleased(KeyEvent e) {
-            if (gameState != GameState.PLAYING) {
-                return;
-            }
-            switch (e.getKeyCode()) {
-                case KeyEvent.VK_LEFT:
-                    movingLeft = false;
-                    break;
-                case KeyEvent.VK_RIGHT:
-                    movingRight = false;
-                    break;
-            }
-        }
-    }
-
     private void notifyStatus() {
         if (statusListener != null) {
             statusListener.onStatusUpdate(score, highScore, obstacleSpeed, gameState);
         }
+    }
+
+    public String getCurrentFeature() {
+        return features[featureIndex];
+    }
+
+    public void nextFeature() {
+        featureIndex = (featureIndex + 1) % features.length;
+        repaint();
     }
 
     private class GameInputAdapter extends KeyAdapter {
@@ -477,6 +423,9 @@ public class DodgeGame extends JPanel implements ActionListener {
                     if (gameState == GameState.PLAYING || gameState == GameState.PAUSED) {
                         togglePause();
                     }
+                    break;
+                case KeyEvent.VK_N:
+                    nextFeature();
                     break;
             }
         }
@@ -558,10 +507,16 @@ public class DodgeGame extends JPanel implements ActionListener {
         JLabel speedLabel = createInfoLabel("Speed: 0", HUD_TEXT_FONT, Color.WHITE);
         JLabel stateLabel = createInfoLabel("State: START", new Font("Segoe UI", Font.PLAIN, 15),
                 new Color(180, 220, 255));
+        JLabel featureTitleLabel = createInfoLabel("Current Tip", new Font("Segoe UI", Font.BOLD, 16),
+                new Color(210, 230, 255));
+        JLabel featureLabel = createInfoLabel(gamePanel.getCurrentFeature(), HUD_TEXT_FONT, new Color(220, 220, 220));
+
         scoreLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         highScoreLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         speedLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         stateLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        featureTitleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        featureLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JPanel statsCard = new JPanel();
         statsCard.setLayout(new BoxLayout(statsCard, BoxLayout.Y_AXIS));
@@ -572,10 +527,14 @@ public class DodgeGame extends JPanel implements ActionListener {
         statsCard.add(highScoreLabel);
         statsCard.add(Box.createVerticalStrut(8));
         statsCard.add(speedLabel);
+        statsCard.add(Box.createVerticalStrut(12));
+        statsCard.add(featureTitleLabel);
+        statsCard.add(Box.createVerticalStrut(4));
+        statsCard.add(featureLabel);
         statsCard.add(Box.createVerticalStrut(8));
         statsCard.add(stateLabel);
 
-        JButton startButton = createControlButton("Start Run", () -> {
+        JButton startButton = createControlButton("Start", () -> {
             gamePanel.startGame();
             gamePanel.requestFocusInWindow();
         });
@@ -587,6 +546,11 @@ public class DodgeGame extends JPanel implements ActionListener {
             gamePanel.restartGame();
             gamePanel.requestFocusInWindow();
         });
+        JButton nextFeatureButton = createControlButton("Next Tip", () -> {
+            gamePanel.nextFeature();
+            featureLabel.setText(gamePanel.getCurrentFeature());
+            gamePanel.requestFocusInWindow();
+        });
 
         JPanel buttonsPanel = new JPanel();
         buttonsPanel.setOpaque(false);
@@ -596,8 +560,11 @@ public class DodgeGame extends JPanel implements ActionListener {
         buttonsPanel.add(pauseButton);
         buttonsPanel.add(Box.createVerticalStrut(10));
         buttonsPanel.add(restartButton);
+        buttonsPanel.add(Box.createVerticalStrut(10));
+        buttonsPanel.add(nextFeatureButton);
 
-        JLabel footerLabel = createInfoLabel("Tip: stay centered and react fast.", new Font("Segoe UI", Font.PLAIN, 13),
+        JLabel footerLabel = createInfoLabel("Simplified controls for a faster run.",
+                new Font("Segoe UI", Font.PLAIN, 13),
                 new Color(170, 193, 225));
         footerLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
