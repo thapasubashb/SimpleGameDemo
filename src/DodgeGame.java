@@ -455,6 +455,8 @@ public class DodgeGame extends JPanel implements ActionListener {
 
     public interface GameListener {
         void onStatusUpdate(int score, int highScore, int speed, GameState state);
+
+        void onFeatureUpdate(String feature);
     }
 
     public static void main(String[] args) {
