@@ -397,7 +397,14 @@ public class DodgeGame extends JPanel implements ActionListener {
 
     public void nextFeature() {
         featureIndex = (featureIndex + 1) % features.length;
+        notifyFeatureUpdate();
         repaint();
+    }
+
+    private void notifyFeatureUpdate() {
+        if (statusListener != null) {
+            statusListener.onFeatureUpdate(getCurrentFeature());
+        }
     }
 
     private class GameInputAdapter extends KeyAdapter {
@@ -577,12 +584,20 @@ public class DodgeGame extends JPanel implements ActionListener {
         content.add(footerLabel);
         sidePanel.add(content, BorderLayout.NORTH);
 
-        gamePanel.setGameListener((currentScore, bestScore, speed, state) -> {
-            scoreLabel.setText("Score: " + currentScore);
-            highScoreLabel.setText("Best: " + bestScore);
-            speedLabel.setText("Speed: " + speed);
-            stateLabel.setText("State: " + state.name());
-            pauseButton.setText(state == GameState.PLAYING ? "Pause" : "Resume");
+        gamePanel.setGameListener(new GameListener() {
+            @Override
+            public void onStatusUpdate(int currentScore, int bestScore, int speed, GameState state) {
+                scoreLabel.setText("Score: " + currentScore);
+                highScoreLabel.setText("Best: " + bestScore);
+                speedLabel.setText("Speed: " + speed);
+                stateLabel.setText("State: " + state.name());
+                pauseButton.setText(state == GameState.PLAYING ? "Pause" : "Resume");
+            }
+
+            @Override
+            public void onFeatureUpdate(String feature) {
+                featureLabel.setText(feature);
+            }
         });
 
         return sidePanel;
