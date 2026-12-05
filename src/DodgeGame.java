@@ -219,6 +219,8 @@ public class DodgeGame extends JPanel implements ActionListener {
         GradientPaint background = new GradientPaint(0, 0, new Color(20, 30, 50), 0, HEIGHT, new Color(15, 20, 35));
         g2.setPaint(background);
         g2.fillRect(0, 0, WIDTH, HEIGHT);
+        drawGrid(g2);
+        drawStars(g2);
 
         drawPlayer(g2);
         drawObstacles(g2);
@@ -258,34 +260,61 @@ public class DodgeGame extends JPanel implements ActionListener {
     private void drawHud(Graphics2D g2) {
         int panelX = 16;
         int panelY = 16;
-        int panelW = 260;
-        int panelH = 108;
+        int panelW = 272;
+        int panelH = 112;
 
-        g2.setColor(new Color(0, 0, 0, 140));
+        g2.setColor(new Color(0, 0, 0, 160));
         g2.fillRoundRect(panelX, panelY, panelW, panelH, 16, 16);
+        g2.setColor(PANEL_BORDER);
+        g2.drawRoundRect(panelX, panelY, panelW, panelH, 16, 16);
+
+        g2.setColor(ACCENT_BLUE);
+        g2.fillRoundRect(panelX + 16, panelY + 18, 4, 70, 4, 4);
 
         g2.setColor(HUD_TEXT_COLOR);
-        g2.setFont(HUD_TEXT_FONT);
-        g2.drawString("Score: " + score, panelX + 16, panelY + 30);
-        g2.drawString("Best: " + highScore, panelX + 16, panelY + 54);
-        g2.drawString("Speed: " + obstacleSpeed, panelX + 16, panelY + 78);
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 17));
+        g2.drawString("SCORE", panelX + 32, panelY + 30);
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        g2.drawString(String.valueOf(score), panelX + 32, panelY + 58);
+
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        g2.setColor(HUD_HINT_COLOR);
+        g2.drawString("BEST", panelX + 142, panelY + 30);
+        g2.setColor(HUD_TEXT_COLOR);
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        g2.drawString(String.valueOf(highScore), panelX + 142, panelY + 50);
+
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        g2.setColor(HUD_HINT_COLOR);
+        g2.drawString("SPEED", panelX + 142, panelY + 74);
+        g2.setColor(ACCENT_PINK);
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        g2.drawString(String.valueOf(obstacleSpeed), panelX + 142, panelY + 94);
 
         g2.setFont(HUD_HINT_FONT);
         g2.setColor(HUD_HINT_COLOR);
-        g2.drawString("Space = start | P = pause | N = next tip", panelX + 16, panelY + 102);
+        g2.drawString("SPACE start  |  P pause  |  N tip", panelX + 32, panelY + 108);
     }
 
     private void drawPlayer(Graphics2D g2) {
+        g2.setColor(new Color(91, 208, 255, 38));
+        g2.fillRoundRect(playerX - 8, PLAYER_Y - 8, PLAYER_WIDTH + 16, PLAYER_HEIGHT + 16, 28, 28);
+
         GradientPaint playerPaint = new GradientPaint(playerX, PLAYER_Y, new Color(120, 220, 190),
                 playerX + PLAYER_WIDTH, PLAYER_Y + PLAYER_HEIGHT, new Color(60, 110, 190));
         g2.setPaint(playerPaint);
         g2.fillRoundRect(playerX, PLAYER_Y, PLAYER_WIDTH, PLAYER_HEIGHT, 22, 22);
         g2.setColor(new Color(255, 255, 255, 160));
         g2.fillRoundRect(playerX + 14, PLAYER_Y + 4, 24, 8, 12, 12);
+        g2.setColor(new Color(91, 208, 255, 180));
+        g2.drawRoundRect(playerX, PLAYER_Y, PLAYER_WIDTH, PLAYER_HEIGHT, 22, 22);
     }
 
     private void drawObstacles(Graphics2D g2) {
         for (Rectangle obstacle : obstacles) {
+            g2.setColor(new Color(255, 96, 172, 30));
+            g2.fillOval(obstacle.x - 5, obstacle.y - 5, obstacle.width + 10, obstacle.height + 10);
+
             GradientPaint obstaclePaint = new GradientPaint(obstacle.x, obstacle.y, new Color(255, 170, 70),
                     obstacle.x + OBSTACLE_SIZE, obstacle.y + OBSTACLE_SIZE, new Color(220, 60, 40));
             g2.setPaint(obstaclePaint);
