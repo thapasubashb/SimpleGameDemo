@@ -595,7 +595,9 @@ public class DodgeGame extends JPanel implements ActionListener {
                 new Color(180, 220, 255));
         JLabel featureTitleLabel = createInfoLabel("Current Tip", new Font("Segoe UI", Font.BOLD, 16),
                 new Color(210, 230, 255));
-        JLabel featureLabel = createInfoLabel(gamePanel.getCurrentFeature(), HUD_TEXT_FONT, new Color(220, 220, 220));
+        JLabel featureLabel = createInfoLabel(gamePanel.getCurrentFeature(),
+                new Font("Segoe UI", Font.PLAIN, 15), new Color(220, 220, 220));
+        featureLabel.setMaximumSize(new Dimension(216, 80));
 
         scoreLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         highScoreLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -606,18 +608,21 @@ public class DodgeGame extends JPanel implements ActionListener {
 
         JPanel statsCard = new JPanel();
         statsCard.setLayout(new BoxLayout(statsCard, BoxLayout.Y_AXIS));
-        statsCard.setOpaque(false);
-        statsCard.setBorder(BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        statsCard.add(scoreLabel);
+        statsCard.setOpaque(true);
+        statsCard.setBackground(new Color(12, 26, 58));
+        statsCard.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(96, 168, 255, 90)),
+                BorderFactory.createEmptyBorder(14, 14, 14, 14)));
+        statsCard.add(createStatRow("SCORE", scoreLabel, ACCENT_BLUE));
         statsCard.add(Box.createVerticalStrut(8));
-        statsCard.add(highScoreLabel);
+        statsCard.add(createStatRow("BEST", highScoreLabel, ACCENT_PINK));
         statsCard.add(Box.createVerticalStrut(8));
-        statsCard.add(speedLabel);
-        statsCard.add(Box.createVerticalStrut(12));
+        statsCard.add(createStatRow("SPEED", speedLabel, new Color(132, 236, 188)));
+        statsCard.add(Box.createVerticalStrut(14));
         statsCard.add(featureTitleLabel);
-        statsCard.add(Box.createVerticalStrut(4));
+        statsCard.add(Box.createVerticalStrut(6));
         statsCard.add(featureLabel);
-        statsCard.add(Box.createVerticalStrut(8));
+        statsCard.add(Box.createVerticalStrut(10));
         statsCard.add(stateLabel);
 
         JButton startButton = createControlButton("Start", () -> {
@@ -641,6 +646,7 @@ public class DodgeGame extends JPanel implements ActionListener {
         JPanel buttonsPanel = new JPanel();
         buttonsPanel.setOpaque(false);
         buttonsPanel.setLayout(new BoxLayout(buttonsPanel, BoxLayout.Y_AXIS));
+        buttonsPanel.setMaximumSize(new Dimension(240, 210));
         buttonsPanel.add(startButton);
         buttonsPanel.add(Box.createVerticalStrut(10));
         buttonsPanel.add(pauseButton);
@@ -666,11 +672,13 @@ public class DodgeGame extends JPanel implements ActionListener {
         gamePanel.setGameListener(new GameListener() {
             @Override
             public void onStatusUpdate(int currentScore, int bestScore, int speed, GameState state) {
-                scoreLabel.setText("Score: " + currentScore);
-                highScoreLabel.setText("Best: " + bestScore);
-                speedLabel.setText("Speed: " + speed);
-                stateLabel.setText("State: " + state.name());
-                pauseButton.setText(state == GameState.PLAYING ? "Pause" : "Resume");
+                scoreLabel.setText(String.valueOf(currentScore));
+                highScoreLabel.setText(String.valueOf(bestScore));
+                speedLabel.setText(String.valueOf(speed));
+                stateLabel.setText("STATE  " + state.name().replace('_', ' '));
+                pauseButton.setText(state == GameState.PLAYING ? "Pause"
+                        : state == GameState.PAUSED ? "Resume" : "Pause");
+                pauseButton.setEnabled(state == GameState.PLAYING || state == GameState.PAUSED);
             }
 
             @Override
@@ -689,15 +697,33 @@ public class DodgeGame extends JPanel implements ActionListener {
         return label;
     }
 
+    private static JPanel createStatRow(String title, JLabel valueLabel, Color accent) {
+        JPanel row = new JPanel(new BorderLayout());
+        row.setOpaque(false);
+        row.setMaximumSize(new Dimension(216, 38));
+
+        JLabel titleLabel = createInfoLabel(title,
+                new Font("Segoe UI", Font.BOLD, 12), accent);
+        valueLabel.setFont(new Font("Segoe UI", Font.BOLD, 20));
+
+        row.add(titleLabel, BorderLayout.WEST);
+        row.add(valueLabel, BorderLayout.EAST);
+        return row;
+    }
+
     private static JButton createControlButton(String text, Runnable action) {
         JButton button = new JButton(text);
         button.setFocusPainted(false);
         button.setFont(new Font("Segoe UI", Font.BOLD, 16));
         button.setForeground(Color.WHITE);
-        button.setBackground(new Color(31, 99, 255));
-        button.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
+        button.setBackground(new Color(37, 109, 255));
+        button.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(122, 185, 255, 120)),
+                BorderFactory.createEmptyBorder(10, 14, 10, 14)));
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
         button.setAlignmentX(Component.LEFT_ALIGNMENT);
+        button.setMaximumSize(new Dimension(240, 44));
+        button.setPreferredSize(new Dimension(240, 44));
         button.addActionListener(e -> action.run());
         return button;
     }
