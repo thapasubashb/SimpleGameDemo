@@ -372,25 +372,37 @@ public class DodgeGame extends JPanel implements ActionListener {
         g2.setColor(new Color(2, 10, 28, 220));
         g2.fillRect(0, 0, WIDTH, HEIGHT);
 
-        int cardX = 210;
-        int cardY = 200;
-        int cardW = 380;
-        int cardH = 180;
+        int cardX = 200;
+        int cardY = 188;
+        int cardW = 400;
+        int cardH = 224;
         g2.setColor(new Color(7, 19, 44, 235));
         g2.fillRoundRect(cardX, cardY, cardW, cardH, 30, 30);
         g2.setColor(PANEL_BORDER);
         g2.drawRoundRect(cardX + 1, cardY + 1, cardW - 2, cardH - 2, 30, 30);
 
+        g2.setColor(new Color(91, 208, 255, 35));
+        g2.fillRoundRect(cardX + 166, cardY + 24, 68, 68, 34, 34);
+        g2.setColor(ACCENT_BLUE);
+        g2.fillRoundRect(cardX + 182, cardY + 42, 12, 32, 6, 6);
+        g2.fillRoundRect(cardX + 206, cardY + 42, 12, 32, 6, 6);
+
         g2.setColor(ACCENT_BLUE);
         g2.setFont(new Font("Segoe UI", Font.BOLD, 48));
         String text = "Paused";
         FontMetrics fm = g2.getFontMetrics();
-        g2.drawString(text, (WIDTH - fm.stringWidth(text)) / 2, cardY + 80);
+        g2.drawString(text, (WIDTH - fm.stringWidth(text)) / 2, cardY + 132);
 
         g2.setFont(new Font("Segoe UI", Font.PLAIN, 20));
         g2.setColor(HUD_HINT_COLOR);
         String prompt = "Press P to resume your run";
-        g2.drawString(prompt, (WIDTH - g2.getFontMetrics().stringWidth(prompt)) / 2, cardY + 122);
+        g2.drawString(prompt, (WIDTH - g2.getFontMetrics().stringWidth(prompt)) / 2, cardY + 176);
+
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        g2.setColor(ACCENT_PINK);
+        String shortcut = "P  RESUME";
+        int shortcutWidth = g2.getFontMetrics().stringWidth(shortcut);
+        g2.drawString(shortcut, cardX + (cardW - shortcutWidth) / 2, cardY + 204);
     }
 
     private void drawGameOverScreen(Graphics2D g2) {
@@ -407,22 +419,47 @@ public class DodgeGame extends JPanel implements ActionListener {
         g2.drawRoundRect(cardX + 1, cardY + 1, cardW - 2, cardH - 2, 32, 32);
 
         g2.setColor(ACCENT_PINK);
+        g2.fillRoundRect(cardX + 224, cardY + 28, 72, 5, 5, 5);
+
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        g2.setColor(ACCENT_PINK);
+        String status = "RUN COMPLETE";
+        FontMetrics statusMetrics = g2.getFontMetrics();
+        g2.drawString(status, cardX + (cardW - statusMetrics.stringWidth(status)) / 2, cardY + 64);
+
+        g2.setColor(ACCENT_PINK);
         g2.setFont(new Font("Segoe UI", Font.BOLD, 50));
         String text = "Run Complete";
         FontMetrics fm = g2.getFontMetrics();
-        g2.drawString(text, (WIDTH - fm.stringWidth(text)) / 2, cardY + 104);
+        g2.drawString(text, (WIDTH - fm.stringWidth(text)) / 2, cardY + 116);
 
-        g2.setFont(new Font("Segoe UI", Font.PLAIN, 22));
-        g2.setColor(HUD_TEXT_COLOR);
-        String scoreText = "Final Score: " + score;
-        g2.drawString(scoreText, (WIDTH - g2.getFontMetrics().stringWidth(scoreText)) / 2, cardY + 152);
-        String bestText = "Best Score: " + highScore;
-        g2.drawString(bestText, (WIDTH - g2.getFontMetrics().stringWidth(bestText)) / 2, cardY + 186);
+        int statsY = cardY + 142;
+        int statsWidth = 196;
+        drawOverlayStat(g2, cardX + 48, statsY, statsWidth, "FINAL SCORE", score, HUD_TEXT_COLOR);
+        drawOverlayStat(g2, cardX + 276, statsY, statsWidth, "BEST SCORE", highScore, ACCENT_BLUE);
 
         g2.setFont(new Font("Segoe UI", Font.BOLD, 18));
         g2.setColor(ACCENT_BLUE);
         String prompt = "Press SPACE or use Restart to try again";
-        g2.drawString(prompt, (WIDTH - g2.getFontMetrics().stringWidth(prompt)) / 2, cardY + 236);
+        g2.drawString(prompt, (WIDTH - g2.getFontMetrics().stringWidth(prompt)) / 2, cardY + 278);
+    }
+
+    private void drawOverlayStat(Graphics2D g2, int x, int y, int width, String label, int value, Color accent) {
+        g2.setColor(new Color(255, 255, 255, 16));
+        g2.fillRoundRect(x, y, width, 80, 16, 16);
+        g2.setColor(accent);
+        g2.fillRoundRect(x, y, 5, 80, 5, 5);
+
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        g2.setColor(HUD_HINT_COLOR);
+        FontMetrics labelMetrics = g2.getFontMetrics();
+        g2.drawString(label, x + (width - labelMetrics.stringWidth(label)) / 2, y + 28);
+
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        g2.setColor(accent);
+        String valueText = String.valueOf(value);
+        FontMetrics valueMetrics = g2.getFontMetrics();
+        g2.drawString(valueText, x + (width - valueMetrics.stringWidth(valueText)) / 2, y + 62);
     }
 
     private void notifyStatus() {
