@@ -300,32 +300,72 @@ public class DodgeGame extends JPanel implements ActionListener {
         g2.fillRect(0, 0, WIDTH, HEIGHT);
 
         int cardX = 120;
-        int cardY = 140;
+        int cardY = 128;
         int cardW = 560;
-        int cardH = 300;
+        int cardH = 344;
         g2.setColor(new Color(7, 19, 44, 235));
         g2.fillRoundRect(cardX, cardY, cardW, cardH, 32, 32);
         g2.setColor(PANEL_BORDER);
         g2.drawRoundRect(cardX + 1, cardY + 1, cardW - 2, cardH - 2, 32, 32);
 
         g2.setColor(ACCENT_BLUE);
-        g2.drawLine(cardX + 40, cardY + 50, cardX + cardW - 40, cardY + 50);
+        g2.fillRoundRect(cardX + 238, cardY + 30, 84, 6, 6, 6);
+
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        String label = "NEON ARCADE";
+        FontMetrics labelMetrics = g2.getFontMetrics();
+        int labelWidth = labelMetrics.stringWidth(label);
+        int labelX = cardX + (cardW - labelWidth) / 2;
+        int labelY = cardY + 66;
+        g2.setColor(new Color(91, 208, 255, 35));
+        g2.fillRoundRect(labelX - 14, labelY - 20, labelWidth + 28, 28, 14, 14);
+        g2.setColor(ACCENT_BLUE);
+        g2.drawString(label, labelX, labelY);
 
         g2.setColor(HUD_TEXT_COLOR);
         g2.setFont(new Font("Segoe UI", Font.BOLD, 54));
         String title = "Dodge the Fall";
         FontMetrics fm = g2.getFontMetrics();
-        g2.drawString(title, (WIDTH - fm.stringWidth(title)) / 2, cardY + 112);
+        g2.drawString(title, (WIDTH - fm.stringWidth(title)) / 2, cardY + 132);
 
         g2.setFont(new Font("Segoe UI", Font.PLAIN, 20));
         g2.setColor(HUD_HINT_COLOR);
         String message = "Move quickly, avoid the neon hazards, and beat your best score.";
-        g2.drawString(message, (WIDTH - g2.getFontMetrics().stringWidth(message)) / 2, cardY + 150);
+        g2.drawString(message, (WIDTH - g2.getFontMetrics().stringWidth(message)) / 2, cardY + 174);
+
+        g2.setColor(new Color(255, 255, 255, 18));
+        g2.fillRoundRect(cardX + 64, cardY + 206, cardW - 128, 58, 18, 18);
+
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        g2.setColor(HUD_TEXT_COLOR);
+        String controls = "MOVE";
+        int controlsWidth = g2.getFontMetrics().stringWidth(controls);
+        g2.drawString(controls, cardX + 94, cardY + 241);
+
+        drawKeyCap(g2, cardX + 154, cardY + 220, "LEFT");
+        drawKeyCap(g2, cardX + 224, cardY + 220, "RIGHT");
+
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        g2.setColor(HUD_TEXT_COLOR);
+        g2.drawString("AVOID", cardX + 340, cardY + 241);
+        g2.setColor(ACCENT_PINK);
+        g2.fillOval(cardX + 412, cardY + 221, 22, 22);
 
         g2.setFont(new Font("Segoe UI", Font.BOLD, 18));
         g2.setColor(ACCENT_PINK);
         String prompt = "Press SPACE or use Start to begin";
-        g2.drawString(prompt, (WIDTH - g2.getFontMetrics().stringWidth(prompt)) / 2, cardY + 210);
+        g2.drawString(prompt, (WIDTH - g2.getFontMetrics().stringWidth(prompt)) / 2, cardY + 307);
+    }
+
+    private void drawKeyCap(Graphics2D g2, int x, int y, String text) {
+        g2.setColor(new Color(18, 43, 82));
+        g2.fillRoundRect(x, y, 58, 36, 10, 10);
+        g2.setColor(new Color(123, 190, 255, 180));
+        g2.drawRoundRect(x, y, 58, 36, 10, 10);
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        g2.setColor(HUD_TEXT_COLOR);
+        FontMetrics metrics = g2.getFontMetrics();
+        g2.drawString(text, x + (58 - metrics.stringWidth(text)) / 2, y + 23);
     }
 
     private void drawPauseScreen(Graphics2D g2) {
